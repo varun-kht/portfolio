@@ -1,0 +1,64 @@
+/* src/styles/typography.css */
+
+/* ── Variable font weight via CSS custom property ───────── */
+/* Components set --font-weight and the font axis responds  */
+:root {
+  --font-weight: 300;
+  --font-letter-spacing: 0.04em;
+
+  /* Palette */
+  --color-void:     #020508;
+  --color-ray-blue: #7b8fff;
+  --color-ray-teal: #5dcaa5;
+  --color-ray-purple: #c07bff;
+  --color-ray-amber: #ffb870;
+  --color-text:     rgba(255, 255, 255, 0.85);
+  --color-text-dim: rgba(255, 255, 255, 0.35);
+  --color-text-tag: rgba(255, 255, 255, 0.2);
+}
+
+/* ── Type scale ─────────────────────────────────────────── */
+.t-tag {
+  font-size: 9px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  font-weight: 300;
+  color: var(--color-text-tag);
+}
+
+.t-label {
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  font-weight: 300;
+}
+
+.t-title {
+  font-size: clamp(22px, 4vw, 36px);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.t-sub {
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--color-text-dim);
+  line-height: 1.7;
+}
+
+.t-body {
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--color-text-dim);
+  line-height: 1.8;
+  max-width: 480px;
+}
+
+/* ── Living text — weight reacts to CSS var ─────────────── */
+.living-word {
+  display: inline-block;
+  font-variation-settings: 'wght' var(--font-weight);
+  transition: font-variation-settings 0.2s ease;
+  cursor: none;
+}
