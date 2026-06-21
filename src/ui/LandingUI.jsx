@@ -1,104 +1,121 @@
 // src/ui/LandingUI.jsx
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
-import '@/styles/typography.css'
 
-export default function LandingUI({ onEnter }) {
+export default function LandingUI({ scrollProgress = 0 }) {
   const ref = useRef()
+
   useEffect(() => {
-    gsap.fromTo(ref.current.children,
-      { opacity:0, y:20 },
-      { opacity:1, y:0, duration:1, stagger:0.18, ease:'power2.out', delay:0.4 }
+    if (!ref.current) return
+    gsap.fromTo(
+      Array.from(ref.current.children),
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 1.1, stagger: 0.18, ease: 'power2.out', delay: 0.4 }
     )
   }, [])
 
+  const inTunnel = scrollProgress > 0.92
+
   return (
     <div ref={ref} style={{
-      position:'fixed', inset:0, pointerEvents:'none',
-      fontFamily:'Courier New, monospace',
+      position: 'fixed', inset: 0,
+      pointerEvents: 'none',
+      fontFamily: 'Courier New, monospace',
     }}>
       {/* Top left — name */}
       <div style={{
-        position:'absolute', top:'28px', left:'32px', opacity:0,
+        position: 'absolute', top: '28px', left: '32px', opacity: 0,
+        transition: 'opacity 0.5s',
       }}>
-        <div style={{ fontSize:'11px', letterSpacing:'5px', color:'rgba(255,255,255,0.25)',
-          textTransform:'uppercase', marginBottom:'6px' }}>
+        <div style={{
+          fontSize: '10px', letterSpacing: '5px',
+          color: 'rgba(255,255,255,0.2)', textTransform: 'uppercase', marginBottom: '8px',
+        }}>
           portfolio
         </div>
-        <div style={{ fontSize:'20px', fontWeight:300, color:'#fff', letterSpacing:'1px' }}>
+        <div style={{ fontSize: '22px', fontWeight: 300, color: '#fff', letterSpacing: '0.5px' }}>
           Varun
         </div>
-        <div style={{ fontSize:'11px', color:'rgba(255,255,255,0.3)', letterSpacing:'2px', marginTop:'3px' }}>
-          Creative Developer
+        <div style={{
+          fontSize: '10px', color: 'rgba(255,255,255,0.3)',
+          letterSpacing: '2px', marginTop: '4px',
+        }}>
+          Creative Developer · Bengaluru
         </div>
       </div>
 
       {/* Top right — manifesto */}
       <div style={{
-        position:'absolute', top:'28px', right:'32px', textAlign:'right',
-        maxWidth:'220px', opacity:0,
+        position: 'absolute', top: '28px', right: '32px',
+        textAlign: 'right', maxWidth: '200px', opacity: 0,
       }}>
-        <div style={{ fontSize:'9px', letterSpacing:'4px', color:'rgba(255,255,255,0.2)',
-          textTransform:'uppercase', marginBottom:'8px' }}>
+        <div style={{
+          fontSize: '9px', letterSpacing: '4px',
+          color: 'rgba(255,255,255,0.15)', textTransform: 'uppercase', marginBottom: '10px',
+        }}>
           ////// signal
         </div>
-        <div style={{ fontSize:'12px', color:'rgba(255,255,255,0.45)', lineHeight:1.7, fontWeight:300 }}>
-          Building experiences<br/>
-          that live between<br/>
+        <div style={{
+          fontSize: '12px', color: 'rgba(255,255,255,0.4)',
+          lineHeight: 1.8, fontWeight: 300,
+        }}>
+          Building experiences<br />
+          that live between<br />
           code and light.
         </div>
       </div>
 
-      {/* Center bottom — enter button */}
+      {/* Scroll progress bar — right edge */}
       <div style={{
-        position:'absolute', bottom:'44px', left:'50%',
-        transform:'translateX(-50%)', textAlign:'center', opacity:0,
-        pointerEvents:'all',
+        position: 'absolute', right: '20px', top: '50%',
+        transform: 'translateY(-50%)',
+        width: '1px', height: '100px',
+        background: 'rgba(255,255,255,0.07)', opacity: 0,
       }}>
-        <button
-          onClick={onEnter}
-          style={{
-            background:'transparent',
-            border:'1px solid rgba(255,255,255,0.15)',
-            color:'rgba(255,255,255,0.6)',
-            fontFamily:'Courier New, monospace',
-            fontSize:'10px',
-            letterSpacing:'5px',
-            textTransform:'uppercase',
-            padding:'14px 32px',
-            cursor:'pointer',
-            transition:'all 0.3s ease',
-            borderRadius:'2px',
-          }}
-          onMouseEnter={e => {
-            e.target.style.borderColor = '#7b8fff'
-            e.target.style.color       = '#fff'
-            e.target.style.boxShadow   = '0 0 20px rgba(123,143,255,0.2)'
-          }}
-          onMouseLeave={e => {
-            e.target.style.borderColor = 'rgba(255,255,255,0.15)'
-            e.target.style.color       = 'rgba(255,255,255,0.6)'
-            e.target.style.boxShadow   = 'none'
-          }}
-        >
-          enter the signal ↗
-        </button>
         <div style={{
-          marginTop:'12px', fontSize:'9px', letterSpacing:'3px',
-          color:'rgba(255,255,255,0.15)', textTransform:'uppercase',
+          position: 'absolute', top: 0, width: '100%',
+          background: '#7b8fff',
+          boxShadow: '0 0 6px #7b8fff',
+          height: (scrollProgress * 100) + '%',
+          transition: 'height 0.1s linear',
+        }} />
+      </div>
+
+      {/* Bottom scroll hint — fades as you scroll */}
+      <div style={{
+        position: 'absolute', bottom: '40px', left: '50%',
+        transform: 'translateX(-50%)', textAlign: 'center',
+        opacity: Math.max(0, 1 - scrollProgress * 8),
+      }}>
+        <div style={{
+          width: '1px', height: '36px',
+          background: 'linear-gradient(to bottom, transparent, rgba(255,255,255,0.3))',
+          margin: '0 auto 12px',
+          animation: 'linedrop 2s ease-in-out infinite',
+        }} />
+        <div style={{
+          fontSize: '9px', letterSpacing: '5px',
+          color: 'rgba(255,255,255,0.25)', textTransform: 'uppercase',
         }}>
-          click cubes to explore projects
+          scroll to discover
         </div>
       </div>
 
-      {/* Bottom left — copyright */}
+      {/* Bottom left copyright */}
       <div style={{
-        position:'absolute', bottom:'28px', left:'32px',
-        fontSize:'9px', letterSpacing:'2px', color:'rgba(255,255,255,0.15)',
-        opacity:0,
+        position: 'absolute', bottom: '28px', left: '32px', opacity: 0,
+        fontSize: '9px', letterSpacing: '2px', color: 'rgba(255,255,255,0.12)',
       }}>
         // {new Date().getFullYear()} · All Rights Reserved
       </div>
+
+      <style>{`
+        @keyframes linedrop {
+          0%   { transform:scaleY(0); transform-origin:top;    opacity:0; }
+          50%  { transform:scaleY(1); transform-origin:top;    opacity:1; }
+          100% { transform:scaleY(0); transform-origin:bottom; opacity:0; }
+        }
+      `}</style>
     </div>
   )
 }

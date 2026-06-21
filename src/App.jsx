@@ -1,43 +1,50 @@
 // src/App.jsx
-import { useState } from 'react'
-import LandingScene   from './experience/landing/LandingScene'
-import Experience     from './experience/Experience'
-import SocialPlatform from './experience/platform/SocialPlatform'
-import LandingUI      from './ui/LandingUI'
-import ProjectDetail  from './ui/ProjectDetail'
-import Overlay        from './ui/Overlay'
-import CustomCursor   from './ui/CustomCursor'
+import { useState, useEffect } from 'react'
+import FullScene from './experience/FullScene'
+import FullUI from './ui/FullUI'
+import ProjectDetail from './ui/ProjectDetail'
+import CustomCursor from './ui/CustomCursor'
+import { useScroll } from '@/hooks/useScroll'
+import { ZONE_PORTAL, ZONE_TUNNEL, ZONE_PLATFORM } from '@/animation/useUnifiedCamera'
 import './styles/globals.css'
 
 export default function App() {
-  const [phase, setPhase]               = useState('landing')
+  const scrollProgress = useScroll(0.0003)
+  const [scrollZone, setScrollZone] = useState('landing')
+  const [activeSocial, setActiveSocial] = useState('x')
   const [activeProject, setActiveProject] = useState(null)
-  const [fading, setFading]             = useState(false)
 
-  const transition = (nextPhase) => {
-    setFading(true)
-    setTimeout(() => { setPhase(nextPhase); setFading(false) }, 900)
-  }
+  // Track zone changes (cheap — only 4 states)
+  useEffect(() => {
+    let raf
+    const check = () => {
+      const p = scrollProgress.current
+      const z = p < ZONE_PORTAL ? 'landing'
+        : p < ZONE_TUNNEL ? 'portal'
+          : p < ZONE_PLATFORM ? 'tunnel'
+            : 'platform'
+      setScrollZone(prev => prev !== z ? z : prev)
+      raf = requestAnimationFrame(check)
+    }
+    raf = requestAnimationFrame(check)
+    return () => cancelAnimationFrame(raf)
+  }, [scrollProgress])
 
   return (
     <>
       <CustomCursor />
 
-      {phase === 'landing' && (
-        <>
-          <LandingScene onProjectClick={setActiveProject} />
-          <LandingUI onEnter={() => transition('tunnel')} />
-        </>
-      )}
+      <FullScene
+        scrollProgress={scrollProgress}
+        onProjectClick={setActiveProject}
+        activeSocial={activeSocial}
+      />
 
-      {phase === 'tunnel' && (
-        <>
-          <Experience onComplete={() => transition('platform')} />
-          <Overlay />
-        </>
-      )}
-
-      {phase === 'platform' && <SocialPlatform />}
+      <FullUI
+        scrollZone={scrollZone}
+        activeSocial={activeSocial}
+        onSocialChange={setActiveSocial}
+      />
 
       {activeProject && (
         <ProjectDetail
@@ -45,12 +52,6 @@ export default function App() {
           onClose={() => setActiveProject(null)}
         />
       )}
-
-      <div style={{
-        position:'fixed', inset:0, background:'#000',
-        opacity: fading ? 1 : 0, pointerEvents:'none',
-        transition:'opacity 0.9s ease', zIndex:9999,
-      }} />
     </>
   )
 }
