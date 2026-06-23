@@ -13,20 +13,21 @@ const easeOutBack = (x) => {
   return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2)
 }
 
-// Vertical positions — each cube 5.5 units below the previous
+// Vertical positions — each cube 7.5 units below the previous (50% wider gap)
+// First cube 9 units below centerpiece (50% further than original 6)
 // Alternating left / right / center
 const POSITIONS = [
-  [-2.0, -6, 0],   // Projects
-  [2.0, -11, 0],   // Experience
-  [-2.0, -16, 0],   // Writing
-  [2.0, -21, 0],   // Open Source
-  [0.0, -26, 0],   // Experiments
+  [-2.0,  -9,   0],   // cube 1
+  [ 2.0, -16.5, 0],   // cube 2
+  [-2.0, -24,   0],   // cube 3
+  [ 2.0, -31.5, 0],   // cube 4
+  [ 0.0, -39,   0],   // cube 5
 ]
 
-// How far above the cube's final Y the camera needs to be to trigger drop-in
-const TRIGGER_OFFSET = 5.5
+// Trigger when camera is within this many units above the cube's Y
+const TRIGGER_OFFSET = 5
 
-function ProjectCube({ project, position, index, onClick }) {
+function ProjectCube({ project, position, index, onClick, scrollProgress }) {
   const groupRef = useRef()
   const appeared = useRef(false)
   const animP = useRef(0)
@@ -35,7 +36,7 @@ function ProjectCube({ project, position, index, onClick }) {
   useFrame(({ camera, clock }) => {
     const t = clock.getElapsedTime()
 
-    // Trigger when camera Y scrolls past this cube's Y + offset
+    // Trigger when camera Y descends to within TRIGGER_OFFSET above this cube
     if (!appeared.current && camera.position.y <= position[1] + TRIGGER_OFFSET) {
       appeared.current = true
     }
@@ -74,7 +75,7 @@ function ProjectCube({ project, position, index, onClick }) {
         onPointerEnter={() => { setHovered(true); document.body.style.cursor = 'pointer' }}
         onPointerLeave={() => { setHovered(false); document.body.style.cursor = 'none' }}
       >
-        <boxGeometry args={[0.9, 0.9, 0.9]} />
+        <boxGeometry args={[1.2, 1.2, 1.2]} />
         <meshStandardMaterial
           color={hovered ? '#ffffff' : '#0e1230'}
           emissive={project.color}
@@ -86,7 +87,7 @@ function ProjectCube({ project, position, index, onClick }) {
 
       {/* Wireframe */}
       <mesh>
-        <boxGeometry args={[0.91, 0.91, 0.91]} />
+        <boxGeometry args={[1.21, 1.21, 1.21]} />
         <meshBasicMaterial
           color={project.color} wireframe transparent
           opacity={hovered ? 0.7 : 0.3}
@@ -153,7 +154,7 @@ function ProjectCube({ project, position, index, onClick }) {
   )
 }
 
-export default function ProjectCubes({ onProjectClick }) {
+export default function ProjectCubes({ onProjectClick, scrollProgress }) {
   return (
     <group>
       {PROJECTS.map((p, i) => (
@@ -163,6 +164,7 @@ export default function ProjectCubes({ onProjectClick }) {
           position={POSITIONS[i % POSITIONS.length]}
           index={i}
           onClick={onProjectClick}
+          scrollProgress={scrollProgress}
         />
       ))}
     </group>

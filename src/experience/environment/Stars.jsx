@@ -12,7 +12,7 @@ export default function Stars() {
   const geometry = useMemo(() => {
     const positions = new Float32Array(STAR_COUNT * 3)
     for (let i = 0; i < STAR_COUNT; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 400
+      positions[i * 3]     = (Math.random() - 0.5) * 400
       positions[i * 3 + 1] = (Math.random() - 0.5) * 400
       positions[i * 3 + 2] = (Math.random() - 0.5) * 400
     }

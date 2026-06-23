@@ -1,49 +1,42 @@
 // src/App.jsx
-import { useState, useEffect } from 'react'
-import FullScene from './experience/FullScene'
-import FullUI from './ui/FullUI'
+import { useState } from 'react'
+import UnifiedScene from './experience/UnifiedScene'
+import LandingUI from './ui/LandingUI'
 import ProjectDetail from './ui/ProjectDetail'
+import SocialTabs from './ui/SocialTabs'
 import CustomCursor from './ui/CustomCursor'
 import { useScroll } from '@/hooks/useScroll'
-import { ZONE_PORTAL, ZONE_TUNNEL, ZONE_PLATFORM } from '@/animation/useUnifiedCamera'
+import { useMouse } from '@/hooks/useMouse'
+import { SOCIALS } from '@/data/socials'
 import './styles/globals.css'
 
 export default function App() {
-  const scrollProgress = useScroll(0.0003)
-  const [scrollZone, setScrollZone] = useState('landing')
-  const [activeSocial, setActiveSocial] = useState('x')
-  const [activeProject, setActiveProject] = useState(null)
+  const scrollProgress = useScroll(0.00025) // Smooth universal scroll
+  const mouse = useMouse()
 
-  // Track zone changes (cheap — only 4 states)
-  useEffect(() => {
-    let raf
-    const check = () => {
-      const p = scrollProgress.current
-      const z = p < ZONE_PORTAL ? 'landing'
-        : p < ZONE_TUNNEL ? 'portal'
-          : p < ZONE_PLATFORM ? 'tunnel'
-            : 'platform'
-      setScrollZone(prev => prev !== z ? z : prev)
-      raf = requestAnimationFrame(check)
-    }
-    raf = requestAnimationFrame(check)
-    return () => cancelAnimationFrame(raf)
-  }, [scrollProgress])
+  const [activeProject, setActiveProject] = useState(null)
+  const [activeSocial, setActiveSocial] = useState('x')
 
   return (
     <>
       <CustomCursor />
 
-      <FullScene
+      {/* The Single Unified 3D Canvas */}
+      <UnifiedScene
         scrollProgress={scrollProgress}
-        onProjectClick={setActiveProject}
+        mouse={mouse.smooth}
         activeSocial={activeSocial}
+        onProjectClick={setActiveProject}
       />
 
-      <FullUI
-        scrollZone={scrollZone}
-        activeSocial={activeSocial}
-        onSocialChange={setActiveSocial}
+      {/* UI Elements overlaid on the single canvas */}
+      <LandingUI scrollProgress={scrollProgress} />
+
+      <SocialTabs
+        socials={SOCIALS}
+        active={activeSocial}
+        onChange={setActiveSocial}
+        scrollProgress={scrollProgress}
       />
 
       {activeProject && (

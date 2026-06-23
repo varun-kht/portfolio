@@ -1,9 +1,9 @@
 // src/utils/helix.js
 import * as THREE from 'three'
 
-export const TUNNEL_START_Z = -37   // where tunnel begins in world
+export const TUNNEL_START_Z = 0   // local coords inside rotated group
 export const TUNNEL_LENGTH = 118
-export const TUNNEL_RADIUS = 5
+export const TUNNEL_RADIUS = 3.5
 export const HELIX_TURNS = 7
 export const POINTS_PER_RAY = 800
 

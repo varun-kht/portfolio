@@ -2,8 +2,10 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 
-export default function LandingUI({ scrollProgress = 0 }) {
+export default function LandingUI({ scrollProgress }) {
   const ref = useRef()
+  const progressRef = useRef()
+  const hintRef = useRef()
 
   useEffect(() => {
     if (!ref.current) return
@@ -14,7 +16,24 @@ export default function LandingUI({ scrollProgress = 0 }) {
     )
   }, [])
 
-  const inTunnel = scrollProgress > 0.92
+  // Use RAF to update DOM directly from ref — avoids React re-renders on every scroll
+  useEffect(() => {
+    let raf
+    const tick = () => {
+      const p = scrollProgress?.current ?? 0
+      // Progress bar height
+      if (progressRef.current) {
+        progressRef.current.style.height = `${p * 100}%`
+      }
+      // Scroll hint fade
+      if (hintRef.current) {
+        hintRef.current.style.opacity = Math.max(0, 1 - p * 8)
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [scrollProgress])
 
   return (
     <div ref={ref} style={{
@@ -72,20 +91,20 @@ export default function LandingUI({ scrollProgress = 0 }) {
         width: '1px', height: '100px',
         background: 'rgba(255,255,255,0.07)', opacity: 0,
       }}>
-        <div style={{
+        <div ref={progressRef} style={{
           position: 'absolute', top: 0, width: '100%',
           background: '#7b8fff',
           boxShadow: '0 0 6px #7b8fff',
-          height: (scrollProgress * 100) + '%',
+          height: '0%',
           transition: 'height 0.1s linear',
         }} />
       </div>
 
       {/* Bottom scroll hint — fades as you scroll */}
-      <div style={{
+      <div ref={hintRef} style={{
         position: 'absolute', bottom: '40px', left: '50%',
         transform: 'translateX(-50%)', textAlign: 'center',
-        opacity: Math.max(0, 1 - scrollProgress * 8),
+        opacity: 1,
       }}>
         <div style={{
           width: '1px', height: '36px',

@@ -5,8 +5,7 @@ import { Html } from '@react-three/drei'
 import * as THREE from 'three'
 import { lerp, smoothstep } from '@/utils/math'
 
-const PORTAL_Y = -33
-const RING_RADIUS = 3.5
+const RING_RADIUS = 2.45
 const SEG_COUNT = 12
 const SEG_GAP = 0.18   // radians gap between segments
 const SEG_ARC = (Math.PI * 2) / SEG_COUNT - SEG_GAP
@@ -49,16 +48,17 @@ export default function PortalEntrance({ scrollProgress }) {
     const appeared = useRef(false)
     const animP = useRef(0)
 
-    // Approach: how much the camera has moved toward entering
-    const approachP = smoothstep(0.78, 0.97, scrollProgress)
-    const labelVisible = scrollProgress > 0.83 && scrollProgress < 0.95
+    // Approach: how much the camera has moved toward entering the tunnel
+    const p = scrollProgress?.current ?? 0
+    const approachP = Math.max(0, Math.min(1, (p - 0.30) / 0.12))
+    const labelVisible = p > 0.30 && p < 0.48
 
     useFrame(({ camera, clock }) => {
         const t = clock.getElapsedTime()
 
-        // Trigger reveal when camera gets close
-        if (!appeared.current && camera.position.y <= PORTAL_Y + 9) {
-            appeared.current = true
+        // Trigger reveal — local position so always visible in the rotated group
+        if (!appeared.current) {
+          appeared.current = true
         }
         if (appeared.current && animP.current < 1) {
             animP.current = Math.min(1, animP.current + 0.012)
@@ -66,8 +66,8 @@ export default function PortalEntrance({ scrollProgress }) {
 
         if (!groupRef.current) return
 
-        // Base position
-        groupRef.current.position.set(0, PORTAL_Y, -4)
+        // Local position inside the rotated group (no world PORTAL_Y needed)
+        groupRef.current.position.set(0, 0, -4)
 
         // Scale up dramatically as you approach — fills screen then beyond
         const baseScale = animP.current
@@ -109,7 +109,7 @@ export default function PortalEntrance({ scrollProgress }) {
     if (animP.current <= 0 && !appeared.current) return null
 
     return (
-        <group ref={groupRef} position={[0, PORTAL_Y, -4]}>
+        <group ref={groupRef} position={[0, 0, -4]}>
 
             {/* ── Outer segmented ring (main) ───────────────────── */}
             {Array.from({ length: SEG_COUNT }, (_, i) => (
